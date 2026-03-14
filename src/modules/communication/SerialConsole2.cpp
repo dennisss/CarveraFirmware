@@ -61,7 +61,7 @@ void SerialConsole2::on_module_loaded() {
 // Called on Serial::RxIrq interrupt, meaning we have received a char
 void SerialConsole2::on_serial_char_received() {
     while (this->serial->readable()){
-        char received = this->serial->getc();
+        char received = this->serial->raw_getc();
         // convert CR to NL (for host OSs that don't send NL)
         if ( received == '\r' ) { received = '\n'; }
         this->buffer.push_back(received);
@@ -138,12 +138,12 @@ int SerialConsole2::gets(char** buf)
 
 int SerialConsole2::_putc(int c)
 {
-    return this->serial->putc(c);
+    return this->serial->raw_putc(c);
 }
 
 int SerialConsole2::_getc()
 {
-    return this->serial->getc();
+    return this->serial->raw_getc();
 }
 
 // Does the queue have a given char ?

@@ -40,4 +40,17 @@ class NullStreamOutput : public StreamOutput {
         int puts(const char* str, int size = 0) { return strlen(str); }
 };
 
+class PrefixedStreamOutput : public StreamOutput {
+  public:
+    PrefixedStreamOutput(StreamOutput* raw): raw_(raw) {}  
+
+    int puts(const char* str, int size = 0) {
+      // NOTE: This assumes that one puts call will have exactly one line.
+      return raw_->printf(">%s", str) - 1;
+    }
+
+  private:
+    StreamOutput* raw_;
+};
+
 #endif

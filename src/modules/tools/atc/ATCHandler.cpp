@@ -1075,10 +1075,10 @@ void ATCHandler::on_main_loop(void *argument)
         }
 
         while (!this->script_queue.empty()) {
-        	THEKERNEL->streams->printf("%s\r\n", this->script_queue.front().c_str());
+        	THEKERNEL->streams_internal->printf("%s\r\n", this->script_queue.front().c_str());
 			struct SerialMessage message;
 			message.message = this->script_queue.front();
-			message.stream = THEKERNEL->streams;
+			message.stream = THEKERNEL->streams_internal;
 			message.line = 0;
 			this->script_queue.pop();
 
@@ -1098,6 +1098,8 @@ void ATCHandler::on_main_loop(void *argument)
         this->atc_status = NONE;
 
 		set_inner_playing(false);
+
+		THECONVEYOR->wait_for_idle();
 
 		THEKERNEL->set_atc_state(ATC_NONE);
 

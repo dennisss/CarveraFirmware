@@ -157,7 +157,7 @@ void init() {
 
     kernel->add_module( new(AHB0) MainButton() );
     // Wifi Provider
-    kernel->add_module( new(AHB0) WifiProvider() );
+    // kernel->add_module( new(AHB0) WifiProvider() );
 
 
     // these modules can be completely disabled in the Makefile by adding to EXCLUDE_MODULES

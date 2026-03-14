@@ -24,6 +24,7 @@ class Module;
 class Conveyor;
 class SlowTicker;
 class SerialConsole;
+class StreamOutput;
 class StreamOutputPool;
 class GcodeDispatch;
 class Robot;
@@ -163,6 +164,7 @@ class Kernel {
         // These modules are available to all other modules
         SerialConsole*    serial;
         StreamOutputPool* streams;
+	StreamOutput*     streams_internal;
         GcodeDispatch*    gcode_dispatch;
         Robot*            robot;
         Planner*          planner;

@@ -11,6 +11,7 @@
 #include "libs/nuts_bolts.h"
 #include "libs/SlowTicker.h"
 #include "libs/Adc.h"
+#include "libs/StreamOutput.h"
 #include "libs/StreamOutputPool.h"
 #include <mri.h>
 #include "checksumm.h"
@@ -96,6 +97,7 @@ Kernel::Kernel()
     this->serial = NULL;
 
     this->streams = new StreamOutputPool();
+    this->streams_internal = new PrefixedStreamOutput(this->streams);
 
     this->current_path   = "/";
 
@@ -127,7 +129,7 @@ Kernel::Kernel()
     // default
     if(this->serial == NULL) {
         // this->serial = new(AHB0) SerialConsole(P2_8, P2_9, this->config->value(uart_checksum, baud_rate_setting_checksum)->by_default(DEFAULT_SERIAL_BAUD_RATE)->as_number());
-    	this->serial = new(AHB0) SerialConsole(P2_8, P2_9, 115200);
+	this->serial = new(AHB0) SerialConsole(P2_8, P2_9, 250000);
     }
 
     //some boards don't have leds.. TOO BAD!
@@ -342,6 +344,11 @@ std::string Kernel::get_query_string()
         if(n > sizeof(buf)) n= sizeof(buf);
         str.append(buf, n);
 	}
+
+    // spindle pwm value
+    n= snprintf(buf, sizeof(buf), ",%1.3f", ss.current_pwm_value);
+    if(n > sizeof(buf)) n= sizeof(buf);
+    str.append(buf, n);
 
     // current tool number and tool offset
     struct tool_status tool;

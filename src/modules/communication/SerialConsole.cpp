@@ -25,6 +25,7 @@ using std::string;
 // Treats every received line as a command and passes it ( via event call ) to the command dispatcher.
 // The command dispatcher will then ask other modules if they can do something with it
 SerialConsole::SerialConsole( PinName rx_pin, PinName tx_pin, int baud_rate ){
+    this->tx_in_progress = false;
     this->serial = new mbed::Serial( rx_pin, tx_pin );
     this->serial->baud(baud_rate);
 }
@@ -70,7 +71,7 @@ void SerialConsole::on_set_public_data(void *argument) {
 // Called on Serial::RxIrq interrupt, meaning we have received a char
 void SerialConsole::on_serial_char_received() {
 	while (this->serial->readable()) {
-		char received = this->serial->getc();
+		char received = this->serial->raw_getc();
 		if (received == '?') {
 			query_flag = true;
 			continue;
@@ -102,6 +103,7 @@ void SerialConsole::on_serial_char_received() {
 void SerialConsole::on_idle(void * argument)
 {
 	if (THEKERNEL->is_uploading()) return;
+    if (this->tx_in_progress) return;
 
     if (query_flag ) {
         query_flag = false;
@@ -150,10 +152,20 @@ void SerialConsole::on_main_loop(void * argument){
 
 int SerialConsole::puts(const char* s, int size)
 {
+    // NOTE: This function is not safe to call concurrently with other code.
+    // We currently assume that the only likely concurrent calls will happen in
+    // SerialConsole::on_idle so we explicitly block those from happening.
+    //
+    // This also assumes that all calls to "puts" write a complete line (there are
+    // no guarantees that a line split across multiple "puts" calls will be written
+    // atomically).
+
+    this->tx_in_progress = true;
     size_t n = size == 0 ? strlen(s) : size;
     for (size_t i = 0; i < n; ++i) {
         this->_putc(s[i]);
     }
+    this->tx_in_progress = false;
     return n;
 }
 
@@ -166,12 +178,12 @@ int SerialConsole::gets(char** buf, int size)
 
 int SerialConsole::_putc(int c)
 {
-    return this->serial->putc(c);
+    return this->serial->raw_putc(c);
 }
 
 int SerialConsole::_getc()
 {
-    return this->serial->getc();
+    return this->serial->raw_getc();
 }
 
 bool SerialConsole::ready()

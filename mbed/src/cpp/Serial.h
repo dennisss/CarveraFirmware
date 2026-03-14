@@ -123,6 +123,10 @@ public:
 
     static void _irq_handler(uint32_t id, SerialIrq irq_type);
 
+    // Bypass using the std::file functions which aren't thread safe.
+    inline int raw_getc() { return _getc(); }
+    inline int raw_putc(int c) { return _putc(c); }
+
 protected:
     virtual int _getc();
     virtual int _putc(int c);

@@ -556,7 +556,7 @@ void Player::on_main_loop(void *argument)
         if (this->home_on_boot) {
     		struct SerialMessage message;
     		message.message = "$H";
-    		message.stream = THEKERNEL->streams;
+    		message.stream = THEKERNEL->streams_internal;
     		message.line = 0;
     		THEKERNEL->call_event(ON_CONSOLE_LINE_RECEIVED, &message);
         }
